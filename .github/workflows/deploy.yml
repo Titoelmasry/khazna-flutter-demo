@@ -1,0 +1,35 @@
+name: Deploy web demo to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Fetch the demo build from the release
+        run: |
+          curl -sSL -o demo.zip "https://github.com/Titoelmasry/khazna-flutter-demo/releases/download/v0.2.1/2-khazna-flutter-web-demo-0.2.1-r3-090e101a.zip"
+          mkdir -p site
+          unzip -q demo.zip -d site
+          ls site | head -20
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
